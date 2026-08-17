@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ufak Bir Oyun</title>
+    
+    <!-- Şık el yazısı fontları -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #d6c5b3; 
+            color: #3e2723; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        #contestant-photo {
+            width: 130px; 
+            height: 130px;
+            object-fit: cover; 
+            border-radius: 50%; 
+            border: 4px solid #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .profile-info {
+            background-color: rgba(255, 255, 255, 0.4);
+            padding: 15px 25px;
+            border-radius: 15px;
+            text-align: left;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .profile-info span {
+            font-weight: bold;
+            color: #5d4037;
+        }
+
+        #start-screen h1 {
+            color: #e94560;
+            font-size: 2rem;
+            margin: 10px 0;
+        }
+        #start-screen p {
+            font-size: 1.1rem;
+            max-width: 450px;
+            line-height: 1.4;
+            margin: 5px 0;
+        }
+        .good-luck {
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e94560;
+            margin-bottom: 20px;
+        }
+
+        /* Yeni Eklenen Başlama Butonu Tasarımı */
+        #start-btn {
+            padding: 12px 35px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: white;
+            background-color: #e94560;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+            transition: all 0.2s ease-in-out;
+            font-family: inherit;
+        }
+        #start-btn:hover {
+            background-color: #d63031;
+            transform: scale(1.05);
+        }
+        #start-btn:active {
+            transform: scale(0.95);
+        }
+
+        #game-screen {
+            position: relative;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        #timer {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3.5rem;
+            font-weight: bold;
+            z-index: 10;
+            color: #3e2723;
+            text-shadow: 2px 2px 5px rgba(255,255,255,0.5);
+        }
+        
+        .heart-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            width: 120vw;
+            height: 120vw;
+            max-width: 800px;
+            max-height: 800px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.1s ease-out;
+            z-index: 5;
+        }
+        
+        .heart-container svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 20px rgba(233, 69, 96, 0.3));
+            animation: pulse 2s infinite;
+        }
+
+        #feedback-text {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #e67e22;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+            z-index: 20;
+            text-shadow: 2px 2px 5px rgba(255,255,255,0.7);
+            pointer-events: none;
+        }
+
+        #warning-text {
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            font-weight: bold;
+            color: #c0392b;
+            opacity: 0;
+            z-index: 20;
+            text-shadow: 2px 2px 5px rgba(255,255,255,0.7);
+            pointer-events: none;
+            animation: blinkFast 1s infinite;
+        }
+
+        #win-screen {
+            background-color: #d6c5b3; 
+            z-index: 30;
+        }
+        #win-screen h1 {
+            font-size: 2.2rem; 
+            margin-bottom: 10px;
+            color: #e94560;
+        }
+        #win-screen p {
+            font-size: 1.1rem; 
+            max-width: 600px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        #reward-image {
+            width: 100%;
+            max-width: 900px; 
+            max-height: 65vh; 
+            object-fit: contain;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            border: 5px solid white;
+            margin-top: 10px;
+        }
+
+        .elif-deco {
+            position: absolute;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.7;
+        }
+        
+        .style-1 { font-family: 'Dancing Script', cursive; }
+        .style-2 { font-family: 'Pacifico', cursive; }
+
+        .e1 { top: 10%; left: 15%; font-size: 2.8rem; color: #d63031; animation: float1 7s infinite ease-in-out alternate; }
+        .e2 { top: 75%; left: 80%; font-size: 2.2rem; color: #6c5ce7; animation: float2 9s infinite ease-in-out alternate-reverse; }
+        .e3 { top: 85%; left: 20%; font-size: 2.5rem; color: #0984e3; animation: float3 8s infinite ease-in-out; }
+        .e4 { top: 20%; left: 75%; font-size: 3rem; color: #e17055; animation: float1 10s infinite ease-in-out; }
+        .e5 { top: 40%; left: 5%; font-size: 2rem; color: #00b894; animation: float2 11s infinite ease-in-out alternate; }
+        .e6 { top: 50%; left: 85%; font-size: 2.6rem; color: #e84393; animation: float3 12s infinite ease-in-out alternate-reverse; }
+        .e7 { top: 15%; left: 50%; font-size: 2.4rem; color: #2d3436; animation: float1 8s infinite ease-in-out; }
+        .e8 { top: 70%; left: 45%; font-size: 2.7rem; color: #8e44ad; animation: float2 7.5s infinite ease-in-out; }
+
+        @keyframes blink { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        @keyframes blinkFast { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+        @keyframes pulse { 0% { filter: drop-shadow(0 0 20px rgba(233, 69, 96, 0.3)); } 50% { filter: drop-shadow(0 0 40px rgba(233, 69, 96, 0.6)); } 100% { filter: drop-shadow(0 0 20px rgba(233, 69, 96, 0.3)); } }
+        @keyframes float1 { 0% { transform: translate(0, 0) rotate(-10deg) scale(1); } 100% { transform: translate(40px, -40px) rotate(15deg) scale(1.1); } }
+        @keyframes float2 { 0% { transform: translate(0, 0) rotate(5deg); } 100% { transform: translate(-40px, -30px) rotate(-15deg) scale(1.2); } }
+        @keyframes float3 { 0% { transform: translate(0, 0) scale(0.9); } 50% { transform: translate(25px, 25px) scale(1.15) rotate(10deg); } 100% { transform: translate(0, 0) scale(0.9); } }
+    </style>
+</head>
+<body>
+
+    <!-- BAŞLANGIÇ EKRANI -->
+    <div id="start-screen" class="screen">
+        <img id="contestant-photo" src="elif.jpg" alt="Elif Kaplan">
+        
+        <div class="profile-info">
+            <div><span>Ad:</span> Elif</div>
+            <div><span>Soyad:</span> Kaplan</div>
+            <div><span>Meslek:</span> Pazarlama Birimi Uzmanı</div>
+            <div><span>Boy:</span> Sanırım gayet uzun</div>
+            <div><span>En Sevilen Aksesuar:</span> Güneş gözlüğü :)</div>
+            <div><span>Katıldığı Şehir:</span> İstanbul</div>
+        </div>
+
+        <h1>Kurallar</h1>
+        <p>Kalbin içindeki siyah noktaya dokunursan kaybedersin!<br>Bulamazsan kazanırsın.</p>
+        <p>Dayanman gereken süre: 30 saniye.</p>
+        
+        <div class="good-luck">Şimdiden başarılar dileriz!</div>
+        
+        <!-- YENİ EKLENEN BUTON -->
+        <button id="start-btn">Yarışmaya Başla</button>
+    </div>
+
+    <!-- OYUN EKRANI -->
+    <div id="game-screen" class="screen hidden">
+        <div id="timer">30</div>
+        <div id="warning-text" class="hidden">Bitmek üzere!</div>
+        
+        <div class="elif-deco style-1 e1">Elif</div>
+        <div class="elif-deco style-2 e2">Elif</div>
+        <div class="elif-deco style-1 e3">Elif</div>
+        <div class="elif-deco style-2 e4">Elif</div>
+        <div class="elif-deco style-1 e5">Elif</div>
+        <div class="elif-deco style-2 e6">Elif</div>
+        <div class="elif-deco style-1 e7">Elif</div>
+        <div class="elif-deco style-2 e8">Elif</div>
+
+        <div id="feedback-text"></div>
+        
+        <div class="heart-container" id="heart-box">
+            <svg viewBox="0 0 32 29.6">
+              <path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2 c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z" fill="#e94560"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- KAZANMA EKRANI -->
+    <div id="win-screen" class="screen hidden">
+        <h1>Tebrikler, Kazandın! 🎉</h1>
+        <p>Aslında o siyah nokta hiç olmadı 😊 çünkü senin güzel tatlı kalbinde kötülük yok.<br><br><strong>İşte Ödülün: İki Kişilik Açık Hava Sineması Bileti! (Tabii ki Göksu ile birlikte :))</strong></p>
+        <img id="reward-image" src="bilet.jpg" alt="Sinema Bileti">
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        let timeLeft = 30;
+        let timerInterval;
+        let clickCount = 0;
+
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const winScreen = document.getElementById('win-screen');
+        const timerDisplay = document.getElementById('timer');
+        const heartBox = document.getElementById('heart-box');
+        const feedbackText = document.getElementById('feedback-text');
+        const warningText = document.getElementById('warning-text');
+        const startBtn = document.getElementById('start-btn'); // Butonu seçtik
+
+        // Tıklama olayını ekrandan alıp butona verdik
+        startBtn.addEventListener('click', () => {
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+
+                if (timeLeft === 10) {
+                    warningText.classList.remove('hidden');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endGame();
+                }
+            }, 1000);
+        });
+
+        gameScreen.addEventListener('click', () => {
+            clickCount++;
+
+            if (clickCount % 4 === 2) {
+                feedbackText.textContent = "Biraz daha dene!";
+                feedbackText.style.opacity = 1;
+            } 
+            else if (clickCount % 4 === 0) {
+                feedbackText.textContent = "Az kaldı!";
+                feedbackText.style.opacity = 1;
+            } 
+            else {
+                feedbackText.style.opacity = 0;
+            }
+
+            heartBox.style.transform = 'translate(-50%, -50%) scale(0.9)';
+            setTimeout(() => {
+                heartBox.style.transform = 'translate(-50%, -50%) scale(1)';
+            }, 100);
+        });
+
+        function fireConfetti() {
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#e94560', '#6c5ce7', '#00b894', '#f9d342']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#e94560', '#6c5ce7', '#00b894', '#f9d342']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        function endGame() {
+            gameScreen.classList.add('hidden');
+            winScreen.classList.remove('hidden');
+            
+            fireConfetti();
+        }
+    </script>
+
+</body>
+</html>
