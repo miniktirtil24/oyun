@@ -5,13 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ufak Bir Oyun</title>
     
-    <!-- Şık el yazısı fontları -->
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&display=swap" rel="stylesheet">
     
     <style>
         body {
             margin: 0;
-            height: 100vh;
+            min-height: 100vh; /* Ekrana sığmazsa uzamasına izin ver */
             display: flex;
             justify-content: center;
             align-items: center;
@@ -19,7 +18,8 @@
             color: #3e2723; 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             text-align: center;
-            overflow: hidden;
+            overflow-x: hidden; /* Sağa sola kaymayı engelle */
+            overflow-y: auto;   /* Aşağı yukarı kaydırmaya İZİN VER */
             user-select: none;
         }
 
@@ -33,8 +33,8 @@
             justify-content: center;
             align-items: center;
             width: 100%;
-            height: 100%;
-            padding: 20px;
+            min-height: 100vh; /* İçerik uzarsa ekran da uzasın */
+            padding: 40px 20px; /* Mobilde üstten/alttan biraz daha ferahlık */
             box-sizing: border-box;
         }
         
@@ -82,7 +82,6 @@
             margin-bottom: 20px;
         }
 
-        /* Yeni Eklenen Başlama Butonu Tasarımı */
         #start-btn {
             padding: 12px 35px;
             font-size: 1.3rem;
@@ -109,7 +108,7 @@
             cursor: pointer;
             width: 100%;
             height: 100%;
-            overflow: hidden;
+            overflow: hidden; /* Oyun ekranında yanlışlıkla kaydırmayı önlemek için */
         }
         #timer {
             position: absolute;
@@ -232,7 +231,6 @@
 </head>
 <body>
 
-    <!-- BAŞLANGIÇ EKRANI -->
     <div id="start-screen" class="screen">
         <img id="contestant-photo" src="elif.jpg" alt="Elif Kaplan">
         
@@ -251,11 +249,9 @@
         
         <div class="good-luck">Şimdiden başarılar dileriz!</div>
         
-        <!-- YENİ EKLENEN BUTON -->
         <button id="start-btn">Yarışmaya Başla</button>
     </div>
 
-    <!-- OYUN EKRANI -->
     <div id="game-screen" class="screen hidden">
         <div id="timer">30</div>
         <div id="warning-text" class="hidden">Bitmek üzere!</div>
@@ -278,7 +274,6 @@
         </div>
     </div>
 
-    <!-- KAZANMA EKRANI -->
     <div id="win-screen" class="screen hidden">
         <h1>Tebrikler, Kazandın! 🎉</h1>
         <p>Aslında o siyah nokta hiç olmadı 😊 çünkü senin güzel tatlı kalbinde kötülük yok.<br><br><strong>İşte Ödülün: İki Kişilik Açık Hava Sineması Bileti! (Tabii ki Göksu ile birlikte :))</strong></p>
@@ -299,12 +294,15 @@
         const heartBox = document.getElementById('heart-box');
         const feedbackText = document.getElementById('feedback-text');
         const warningText = document.getElementById('warning-text');
-        const startBtn = document.getElementById('start-btn'); // Butonu seçtik
+        const startBtn = document.getElementById('start-btn'); 
 
-        // Tıklama olayını ekrandan alıp butona verdik
         startBtn.addEventListener('click', () => {
             startScreen.classList.add('hidden');
             gameScreen.classList.remove('hidden');
+            
+            // Oyun başladığında kaydırmayı kapat
+            document.body.style.overflow = 'hidden';
+            window.scrollTo(0, 0);
 
             timerInterval = setInterval(() => {
                 timeLeft--;
@@ -371,6 +369,9 @@
         function endGame() {
             gameScreen.classList.add('hidden');
             winScreen.classList.remove('hidden');
+            
+            // Kazanma ekranında tekrar kaydırmayı aç
+            document.body.style.overflowY = 'auto';
             
             fireConfetti();
         }
